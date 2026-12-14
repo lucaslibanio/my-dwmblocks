@@ -74,20 +74,24 @@ void getcmd(const Block *block, char *output)
 	if (!cmdf)
 		return;
 	i = strlen(tempstatus);
-	fgets(tempstatus+i, CMDLENGTH-i-delimLen, cmdf);
-	i = strlen(tempstatus);
-	//if block and command output are both not empty
-	if (i != 0) {
-		//only chop off newline if one is present at the end
-		i = tempstatus[i-1] == '\n' ? i-1 : i;
-		if (delim[0] != '\0') {
-			strncpy(tempstatus+i, delim, delimLen);
-		}
-		else
-			tempstatus[i++] = '\0';
-	}
-	strcpy(output, tempstatus);
+	char *saida = tempstatus + i;
+	if (!fgets(saida, CMDLENGTH-i-delimLen, cmdf))
+		saida[0] = '\0';
 	pclose(cmdf);
+	/* script sem saída (ex.: bateria num PC sem bateria): o bloco some da
+	 * barra inteiro, sem o ícone e sem o separador */
+	if (saida[0] == '\0' || saida[0] == '\n') {
+		output[0] = '\0';
+		return;
+	}
+	i = strlen(tempstatus);
+	//only chop off newline if one is present at the end
+	i = tempstatus[i-1] == '\n' ? i-1 : i;
+	if (delim[0] != '\0')
+		strncpy(tempstatus+i, delim, delimLen);
+	else
+		tempstatus[i++] = '\0';
+	strcpy(output, tempstatus);
 }
 
 void getcmds(int time)
@@ -138,7 +142,9 @@ int getstatus(char *str, char *last)
 	str[0] = '\0';
 	for (unsigned int i = 0; i < LENGTH(blocks); i++)
 		strcat(str, statusbar[i]);
-	str[strlen(str)-strlen(delim)] = '\0';
+	/* tira o separador do último bloco (se todos estiverem vazios, não há) */
+	if (strlen(str) >= strlen(delim))
+		str[strlen(str)-strlen(delim)] = '\0';
 	return strcmp(str, last);//0 if they are the same
 }
 

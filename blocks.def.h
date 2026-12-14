@@ -1,4 +1,6 @@
 //Modify this file to change what commands output to your statusbar, and recompile using the make command.
+// Um bloco cujo script não imprime nada some da barra (ícone e separador juntos):
+// assim Bat: e Bri: só aparecem onde há bateria e backlight (o notebook).
 // O sinal (última coluna) também identifica o bloco nos cliques (statuscmd):
 // cada script recebe o botão do mouse na variável BLOCK_BUTTON.
 //   pkill -RTMIN+<sinal> dwmblocks  -> atualiza o bloco na hora
